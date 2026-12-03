@@ -8,7 +8,8 @@ SRCS = main.c sensor.c fsm.c store.c aux.c report.c iom361_r4.c bits.c status.c
 OBJS = $(SRCS:.c=.o)
 
 TEST_BINS = tests/test_fsm tests/test_store tests/test_aux \
-            tests/test_report tests/test_sensor tests/test_status
+            tests/test_report tests/test_sensor tests/test_status \
+            tests/test_clock
 
 SCENARIOS = normal temperature_control midnight february_rollover \
             door_open stack_growth unexpected_input report
@@ -20,6 +21,8 @@ $(TARGET): $(OBJS)
 
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
+
+main.o: clock.h
 
 tests/test_fsm: tests/test_fsm.c fsm.c fsm.h
 	$(CC) $(CFLAGS) -I. tests/test_fsm.c fsm.c -o $@
@@ -38,6 +41,9 @@ tests/test_sensor: tests/test_sensor.c sensor.c sensor.h iom361_r4.h
 
 tests/test_status: tests/test_status.c status.c status.h bits.c bits.h fsm.h
 	$(CC) $(CFLAGS) -I. tests/test_status.c status.c bits.c -o $@
+
+tests/test_clock: tests/test_clock.c clock.h
+	$(CC) $(CFLAGS) -I. tests/test_clock.c -o $@
 
 test: $(TARGET) $(TEST_BINS)
 	@passed=0; failed=0; \

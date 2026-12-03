@@ -107,8 +107,12 @@ int main(void)
         CHECK(found->reading.temp_c == 30.0f);
     }
 
-    /* Test insertion of additional records. */
+    /* Test insertion of the second record. */
     CHECK(store_insert(store, &b) == 0);
+    CHECK(store_count(store) == 2);
+    CHECK(store_height(store) == 2);
+
+    /* Test insertion of the third record. */
     CHECK(store_insert(store, &c) == 0);
 
     CHECK(store_count(store) == 3);

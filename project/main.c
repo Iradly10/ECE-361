@@ -14,6 +14,7 @@
 #include "store.h"
 #include "aux.h"
 #include "report.h"
+#include "clock.h"
 
 #define START_SWITCH 0x1u
 #define DOOR_SWITCH  0x2u
@@ -245,12 +246,9 @@ static void print_trace(time_t timestamp,
                         uint32_t leds,
                         uint32_t status)
 {
-    struct tm *utc = gmtime(&timestamp);
     char date[32];
 
-    if (utc == NULL ||
-        strftime(date, sizeof(date),
-                 "%Y-%m-%d %H:%M:%S", utc) == 0)
+    if (clock_format(timestamp, date, sizeof(date)) != 0)
     {
         return;
     }
@@ -358,7 +356,7 @@ int main(int argc, char *argv[])
         _iom361_set_sensor1(temperature, humidity);
         _iom361_set_switches(switches);
 
-        time_t timestamp = scenario.start + (time_t)tick;
+        time_t timestamp = clock_timestamp(scenario.start, tick);
 
         reading_t reading;
 
